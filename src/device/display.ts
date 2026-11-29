@@ -6,6 +6,7 @@ import { getCurrentTimeTag } from "../utils";
 import { WebDisplayServer } from "./web-display";
 import { webAudioBridge } from "./web-audio-bridge";
 import dotEnv from "dotenv";
+import { createStackChanDisplay } from "./stackchan-display";
 
 dotEnv.config();
 
@@ -67,6 +68,7 @@ export class WhisplayDisplay {
     approval_mode: false,
   };
 
+  private readonly updateStackChan = createStackChanDisplay();
   private client = null as Socket | null;
   private buttonPressedCallback: () => void = () => {};
   private buttonReleasedCallback: () => void = () => {};
@@ -436,6 +438,7 @@ export class WhisplayDisplay {
     const isTextChanged = changedValues.some(([key]) => key === "text");
 
     this.currentStatus.status = status;
+    if (normalizedStatus.status !== undefined) this.updateStackChan?.(status);
     this.currentStatus.emoji = emoji;
     this.currentStatus.text = text;
     this.currentStatus.terminal_text = terminal_text;
